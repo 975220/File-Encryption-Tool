@@ -1,0 +1,162 @@
+<!-- templates/index.html -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>File Encryption Tool</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f4f4f4;
+            margin: 0;
+            padding: 20px;
+        }
+        .container {
+            width: 400px;
+            margin: auto;
+            background: white;
+            padding: 20px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+        h1 {
+            text-align: center;
+        }
+        label {
+            display: block;
+            margin-top: 10px;
+        }
+        input, select {
+            width: 100%;
+            padding: 10px;
+            margin-top: 5px;
+        }
+        .button {
+            background-color: #4CAF50;
+            color: white;
+            padding: 10px;
+            border: none;
+            cursor: pointer;
+            width: 100%;
+            margin-top: 10px;
+        }
+        .button:hover {
+            background-color: #45a049;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>File Encryption Tool</h1>
+    <form action="/encrypt" method="POST" enctype="multipart/form-data">
+        <label for="file">Select File</label>
+        <input type="file" name="file" required>
+
+        <label for="algorithm">Select Algorithm</label>
+        <select name="algorithm">
+            <option value="AES">AES (256-bit)</option>
+            <option value="DES">DES</option>
+        </select>
+
+        <label for="key">Enter Key (or leave empty to generate)</label>
+        <input type="text" name="key">
+
+        <label for="email">Enter Email (to send the key)</label>
+        <input type="email" name="email">
+
+        <input type="submit" class="button" value="Encrypt File">
+    </form>
+</div>
+
+</body>
+</html>
+
+python 
+
+import os
+from flask import Flask, request, render_template, redirect, url_for, send_file
+from Crypto.Cipher import AES, DES
+from Crypto.Random import get_random_bytes
+from Crypto.Protocol.KDF import PBKDF2
+import smtplib
+from email.mime.text import MIMEText
+from email.mime.multipart import MIMEMultipart
+
+app = Flask(_name_)
+
+# Function to send the encryption key via email
+def send_key_via_smtp(to_email, key):
+    sender_email = "your_email@example.com"
+    sender_password = "your_password"  # Use App Password if 2FA is enabled
+
+    smtp_server = "smtp.gmail.com"
+    smtp_port = 587  # Port for STARTTLS
+    subject = "Your Encryption Key"
+    body = f"Here is your generated encryption key: {key.hex()}"
+
+    msg = MIMEMultipart()
+    msg['From'] = sender_email
+    msg['To'] = to_email
+    msg['Subject'] = subject
+    msg.attach(MIMEText(body, 'plain'))
+
+    try:
+        server = smtplib.SMTP(smtp_server, smtp_port)
+        server.starttls()
+        server.login(sender_email, sender_password)
+        server.sendmail(sender_email, to_email, msg.as_string())
+        server.quit()
+        print(f"Email sent successfully to {to_email}")
+    except Exception as e:
+        print(f"Error sending email: {e}")
+
+# Function to encrypt the file
+def encrypt_file(file_data, key, algorithm='AES'):
+    if algorithm == 'AES':
+        cipher = AES.new(key, AES.MODE_EAX)
+        ciphertext, tag = cipher.encrypt_and_digest(file_data)
+        encrypted_data = cipher.nonce + tag + ciphertext
+    elif algorithm == 'DES':
+        cipher = DES.new(key, DES.MODE_EAX)
+        ciphertext, tag = cipher.encrypt_and_digest(file_data)
+        encrypted_data = cipher.nonce + tag + ciphertext
+    return encrypted_data
+
+@app.route('/')
+def index():
+    return render_template('index.html')
+
+@app.route('/encrypt', methods=['POST'])
+def encrypt():
+    # Get the file from the form
+    file = request.files['file']
+    algorithm = request.form['algorithm']
+    key_input = request.form['key']
+    email = request.form['email']
+    
+    # Read file data
+    file_data = file.read()
+
+    # Generate or derive the key
+    if not key_input:
+        key = get_random_bytes(32 if algorithm == 'AES' else 8)
+    else:
+        key = PBKDF2(key_input, salt=b'salt', dkLen=32 if algorithm == 'AES' else 8)
+
+    # Send the key via email
+    if email:
+        send_key_via_smtp(email, key)
+
+    # Encrypt the file
+    encrypted_data = encrypt_file(file_data, key, algorithm)
+
+    # Save encrypted file
+    encrypted_file_path = os.path.join("encrypted_" + file.filename)
+    with open(encrypted_file_path, 'wb') as f:
+        f.write(encrypted_data)
+
+    return send_file(encrypted_file_path, as_attachment=True)
+
+if _name_ == '_main_':
+    app.run(debug=True)

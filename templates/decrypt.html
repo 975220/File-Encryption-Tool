@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Decrypt File</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: #f4f4f9;
+            color: #333;
+        }
+
+        .container {
+            max-width: 600px;
+            margin: 50px auto;
+            padding: 20px;
+            background: #fff;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+            border-radius: 8px;
+            text-align: center;
+        }
+
+        h1 {
+            color: #4CAF50;
+            margin-bottom: 20px;
+        }
+
+        label {
+            font-weight: bold;
+            margin-bottom: 5px;
+            display: block;
+        }
+
+        input[type="file"],
+        input[type="text"],
+        select {
+            width: 100%;
+            padding: 10px;
+            margin-bottom: 15px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            font-size: 14px;
+        }
+
+        button {
+            width: 100%;
+            background-color: #4CAF50;
+            color: white;
+            padding: 10px;
+            font-size: 16px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            margin-top: 10px;
+        }
+
+        button:hover {
+            background-color: #45a049;
+        }
+
+        .download-link {
+            margin-top: 20px;
+            display: inline-block;
+            text-decoration: none;
+            color: white;
+            background-color: #4CAF50;
+            padding: 10px 20px;
+            border-radius: 5px;
+        }
+
+        .download-link:hover {
+            background-color: #45a049;
+        }
+
+        .flash-message {
+            text-align: center;
+            margin-top: 10px;
+            color: red;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Decrypt a File</h1>
+        <form method="POST" enctype="multipart/form-data">
+            <label for="file">Upload Encrypted File:</label>
+            <input type="file" id="file" name="file" required>
+
+            <label for="key">Decryption Key:</label>
+            <input type="text" id="key" name="key" placeholder="Enter the decryption key" required>
+
+            <label for="algorithm">Select Algorithm:</label>
+            <select id="algorithm" name="algorithm" required>
+                <option value="aes">AES</option>
+                <option value="des">DES</option>
+            </select>
+
+            <button type="submit">Decrypt File</button>
+        </form>
+
+        
+        <a href="{{ url_for('download_decrypted', filename=decrypted_file) }}" class="download-link">Download Decrypted File</a>
+       
+    </div>
+</body>
+</html>

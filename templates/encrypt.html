@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Encrypt File</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: #f4f4f9;
+            color: #333;
+        }
+
+        .container {
+            max-width: 600px;
+            margin: 50px auto;
+            padding: 20px;
+            background: #fff;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+            border-radius: 8px;
+            text-align: center;
+        }
+
+        h1 {
+            color: #4CAF50;
+            margin-bottom: 20px;
+        }
+
+        label {
+            font-weight: bold;
+            margin-bottom: 5px;
+            display: block;
+        }
+
+        input[type="file"],
+        input[type="text"],
+        select {
+            width: 100%;
+            padding: 10px;
+            margin-bottom: 15px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            font-size: 14px;
+        }
+
+        button {
+            width: 100%;
+            background-color: #4CAF50;
+            color: white;
+            padding: 10px;
+            font-size: 16px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            margin-top: 10px;
+        }
+
+        button:hover {
+            background-color: #45a049;
+        }
+
+        .download-link {
+            margin-top: 20px;
+            display: inline-block;
+            text-decoration: none;
+            color: white;
+            background-color: #4CAF50;
+            padding: 10px 20px;
+            border-radius: 5px;
+        }
+
+        .download-link:hover {
+            background-color: #45a049;
+        }
+
+        .generate-key {
+            margin-top: 10px;
+            background-color: #2196F3;
+        }
+
+        .generate-key:hover {
+            background-color: #1976D2;
+        }
+
+        .flash-message {
+            text-align: center;
+            margin-top: 10px;
+            color: red;
+        }
+    </style>
+    <script>
+        function generateRandomKey() {
+            const length = 16; // Key length (16 bytes for AES and DES)
+            const characters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
+            let randomKey = '';
+            for (let i = 0; i < length; i++) {
+                randomKey += characters.charAt(Math.floor(Math.random() * characters.length));
+            }
+            document.getElementById('key').value = randomKey;
+        }
+    </script>
+</head>
+<body>
+    <div class="container">
+        <h1>Encrypt a File</h1>
+        <form method="POST" enctype="multipart/form-data">
+            <label for="file">Upload File:</label>
+            <input type="file" id="file" name="file" required>
+
+            <label for="key">Encryption Key:</label>
+            <input type="text" id="key" name="key" placeholder="Enter or generate a key" required>
+            <button type="button" class="generate-key" onclick="generateRandomKey()">Generate Random Key</button>
+
+            <label for="algorithm">Select Algorithm:</label>
+            <select id="algorithm" name="algorithm" required>
+                <option value="aes">AES</option>
+                <option value="des">DES</option>
+            </select>
+
+            <button type="submit">Encrypt File</button>
+        </form>
+
+        
+        <a href="{{ url_for('download_encrypted', filename=encrypted_file) }}" class="download-link">Download Encrypted File</a>
+        
+    </div>
+</body>
+</html>
